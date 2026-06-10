@@ -2,18 +2,16 @@ services:
   postgres:
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: fabbi
-      POSTGRES_PASSWORD: fabbi_secret
-      POSTGRES_DB: postgres
-    ports:
-      - "5432:5432"
+      POSTGRES_USER: ${POSTGRES_USER:-fabbi}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fabbi_secret}
+      POSTGRES_DB: ${POSTGRES_DB:-postgres}
+
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
   redis:
     image: redis:7
-    ports:
-      - "6379:6379"
+
 
   backend:
     build:
