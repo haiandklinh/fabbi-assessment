@@ -2,7 +2,9 @@ import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
+from fastapi import HTTPException
 from jose import JWTError, jwt
+from jwt import ExpiredSignatureError
 from passlib.context import CryptContext
 
 from app.core.config import settings
@@ -53,8 +55,15 @@ def verify_token(token: str) -> dict[str, Any] | None:
             token,
             settings.JWT_SECRET,
             algorithms=[settings.JWT_ALGORITHM],
-            options={"verify_exp": False},
+            options={"verify_exp": True},
         )
         return payload
+    except ExpiredSignatureError:
+        # Bắt đúng cái lỗi hết hạn token
+        raise HTTPException(
+            status_code=401 ,
+            detail="Token đã hết hạn. Vui lòng đăng nhập lại!",
+            headers={"WWW-Authenticate": "Bearer"}
+        )
     except JWTError:
         return None
